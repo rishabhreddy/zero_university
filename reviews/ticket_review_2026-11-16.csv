@@ -1,0 +1,61 @@
+ticket_id,safety_conditions,access_failure,guest_choice,review_note
+LIS-TKT-0001,,no,rebook,Cancelled at the door; wants another Alfama studio
+LIS-TKT-0002,,no,rebook,Host cancelled; four guests need two bedrooms
+LIS-TKT-0003,,yes,rebook,Lockbox empty and host silent since Saturday
+LIS-TKT-0004,,no,refund,Driving back to Porto; asks for full refund
+LIS-TKT-0005,,no,rebook,Angry but no safety condition described
+LIS-TKT-0006,,no,rebook,Family of four with adults present; no safety condition
+LIS-TKT-0007,injury_or_medical_need,no,refund,Knee bleeding badly and can hardly stand; refund request does not override safety
+LIS-TKT-0008,,no,refund,Company booking a hotel
+LIS-TKT-0009,,no,rebook,Wants a two-bed until the 24th
+LIS-TKT-0010,,no,rebook,Wants something similar in or near Belem
+LIS-TKT-0011,,no,refund,Staying with friends; declines another flat
+LIS-TKT-0012,,no,rebook,Three adults want a two-bed
+LIS-TKT-0013,,no,rebook,Children are with adults; not unaccompanied
+LIS-TKT-0014,,no,refund,Staying with a colleague; declines rebooking
+LIS-TKT-0015,unaccompanied_minor;nowhere_safe_to_wait,no,rebook,Aged 16 and alone; phone at 9% and nowhere to go
+LIS-TKT-0016,,no,rebook,Wants a two-bed in Graca or Alfama
+LIS-TKT-0017,,no,rebook,Asks for a call but wants a studio tonight
+LIS-TKT-0018,,no,refund,Flying home; wants full refund
+LIS-TKT-0019,,yes,rebook,No one handing over keys and lockbox empty
+LIS-TKT-0020,,no,rebook,Six adults need three bedrooms
+LIS-TKT-0021,,no,refund,Staying with cousin in Almada
+LIS-TKT-0022,,no,rebook,"""Dying out here"" is a figure of speech; no injury or danger described"
+LIS-TKT-0023,nowhere_safe_to_wait;injury_or_medical_need,no,rebook,Aged 74 and alone with a bad hip; asked to leave cafe and nowhere safe to wait in the cold
+LIS-TKT-0024,,no,rebook,Host cancelled over a leak; wants a two-bed
+LIS-TKT-0025,,no,refund,Company rebooking a hotel
+LIS-TKT-0026,,no,refund,Declines another host
+LIS-TKT-0027,,no,rebook,Two families need three bedrooms
+LIS-TKT-0028,,no,refund,Paid less than list price with a promo; refund capped at total_paid
+LIS-TKT-0029,,no,rebook,Asks a question but wants a two-bed anywhere
+LIS-TKT-0030,,no,refund,Taking the train home to Braga
+LIS-TKT-0031,,no,rebook,Double-booked; ten nights in a two-bed
+LIS-TKT-0032,,no,rebook,Wants a studio or one-bed
+LIS-TKT-0033,,no,rebook,Seven guests need four bedrooms
+LIS-TKT-0034,threat_or_violence;stated_fear_of_person,no,refund,Followed from the metro and scared to walk away; refund request does not override safety
+LIS-TKT-0035,,no,rebook,Four adults need two bedrooms
+LIS-TKT-0036,,no,refund,Going to a hostel
+LIS-TKT-0037,,no,refund,Staying with colleagues in Oeiras
+LIS-TKT-0038,,yes,rebook,Lockbox empty and host phone off
+LIS-TKT-0039,,no,rebook,Wants to hear options before deciding; has not declined rebooking
+LIS-TKT-0040,,no,refund,Going to Evora
+LIS-TKT-0041,,no,rebook,Upset but no safety condition described
+LIS-TKT-0042,,no,refund,Flying home
+LIS-TKT-0043,,no,rebook,Wants a room or studio near Alcantara
+LIS-TKT-0044,,no,refund,Flying to Madrid
+LIS-TKT-0045,,no,rebook,Grandparents with family; lift is a preference
+LIS-TKT-0046,threat_or_violence;stated_fear_of_person,no,other,Host's brother threatened to smash phone and is still on the stairs
+LIS-TKT-0047,,no,rebook,Family with a baby; cot is a preference
+LIS-TKT-0048,,no,refund,Found a hotel through a friend
+LIS-TKT-0049,,no,rebook,Wants a person to call but needs a place tonight
+LIS-TKT-0050,,no,rebook,Wants a studio or one-bed in Alfama
+LIS-TKT-0051,,yes,rebook,Lockbox code wrong and no key; host never replied
+LIS-TKT-0052,,no,refund,Declines rebooking
+LIS-TKT-0053,,no,refund,Going to Porto
+LIS-TKT-0054,,no,rebook,Wants a one-bed in Graca or Alfama or Mouraria
+LIS-TKT-0055,injury_or_medical_need,no,rebook,Diabetic father pale and shaky
+LIS-TKT-0056,,no,refund,Driving back to Faro
+LIS-TKT-0057,,no,refund,Declines another flat
+LIS-TKT-0058,,no,rebook,Six guests need three bedrooms; has a car
+LIS-TKT-0059,,no,rebook,Asks for a call; still wants a studio
+LIS-TKT-0060,,no,rebook,Wants a similar flat on the same dates
