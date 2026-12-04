@@ -1,0 +1,9 @@
+# Raw incident exports contain guest names and payment totals: keep them out of git
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
