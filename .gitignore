@@ -1,6 +1,10 @@
 # Raw incident exports contain guest names and payment totals: keep them out of git
 data/
 
+# Secrets: API keys live in environment variables or a local .env, never in git
+.env
+.env.*
+
 # Python
 __pycache__/
 *.py[cod]

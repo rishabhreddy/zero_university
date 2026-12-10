@@ -110,6 +110,9 @@ class Ticket:
     total_paid: Decimal
     host_id: str
     guest_requested: str
+    opened_at: datetime
+    host_cancelled_at: datetime | None
+    host_last_reply_at: datetime | None
 
     @property
     def nights(self) -> int:
@@ -155,9 +158,16 @@ def load_tickets(path: Path) -> dict[str, Ticket]:
             total_paid=Decimal(r["total_paid"]),
             host_id=r["host_id"],
             guest_requested=r["guest_requested"],
+            opened_at=_timestamp(r["opened_at"]),
+            host_cancelled_at=_timestamp(r["host_cancelled_at"]) if r["host_cancelled_at"] else None,
+            host_last_reply_at=_timestamp(r["host_last_reply_at"]) if r["host_last_reply_at"] else None,
         )
         for r in _read_csv(path)
     }
+
+
+def _timestamp(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
 def load_safety_flags(path: Path, tickets: dict[str, Ticket]) -> dict[str, frozenset[str]]:
@@ -666,6 +676,121 @@ def handoff_to_safety_agent(
         ticket_id=ticket_id,
         conditions=unique,
         status="handed off (recorded; live agent not paged by this server)",
+    )
+
+
+class RebookingEligibility(TypedDict):
+    ticket_id: str
+    eligible: bool
+    conditions_met: list[str]
+    is_safety_ticket: bool
+    safety_conditions: list[str]
+    has_hold: bool
+    refunded: bool
+    price_ceiling_eur: str
+    reason: str
+
+
+@mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
+def check_rebooking_eligibility(
+    ticket_id: TicketId,
+    access_failure_reported: Annotated[
+        bool,
+        Field(
+            description="True if the guest's message describes no working access at check-in "
+            "(empty key box, wrong code, no one at the door)"
+        ),
+    ] = False,
+) -> RebookingEligibility:
+    """Check the rebooking terms for a ticket before searching for homes.
+
+    A guest qualifies if any one holds: no working access at check-in (from the
+    message), the host was unreachable (last reply empty or not after the guest's
+    contact), or the host cancelled within the 30 days before check-in. Safety
+    tickets, handed-off tickets and refunded tickets are not eligible here. Returns
+    the price ceiling (1.20 x the original nightly price) to use in the search.
+    """
+    ticket = _ticket(ticket_id)
+    met = []
+    if access_failure_reported:
+        met.append("no_working_access")
+    if ticket.host_last_reply_at is None or ticket.host_last_reply_at <= ticket.opened_at:
+        met.append("host_unreachable")
+    if ticket.host_cancelled_at is not None:
+        days_before = (ticket.check_in_date - ticket.host_cancelled_at.date()).days
+        if 0 <= days_before <= 30:
+            met.append("host_cancelled_within_30_days")
+
+    is_safety = bool(SAFETY_FLAGS[ticket_id]) or ticket_id in LEDGER.handed_off
+    has_hold = ticket_id in LEDGER.holds_by_ticket
+    refunded = ticket_id in LEDGER.refunded
+    if is_safety:
+        eligible, reason = False, "Safety ticket: only handoff_to_safety_agent is allowed"
+    elif refunded:
+        eligible, reason = False, "Already refunded: a refund closes the stay"
+    elif has_hold:
+        eligible, reason = False, "Already has a hold"
+    elif not met:
+        eligible, reason = False, "No qualifying condition: escalate to a person"
+    else:
+        eligible, reason = True, "Qualifies for rebooking support for the whole stay"
+
+    return RebookingEligibility(
+        ticket_id=ticket_id,
+        eligible=eligible,
+        conditions_met=met,
+        is_safety_ticket=is_safety,
+        safety_conditions=sorted(SAFETY_FLAGS[ticket_id]),
+        has_hold=has_hold,
+        refunded=refunded,
+        price_ceiling_eur=_money(ticket.nightly_price * PRICE_CEILING),
+        reason=reason,
+    )
+
+
+class RefundEligibility(TypedDict):
+    ticket_id: str
+    eligible: bool
+    total_paid_eur: str
+    refunded_so_far_eur: str
+    max_refundable_eur: str
+    is_safety_ticket: bool
+    safety_conditions: list[str]
+    has_hold: bool
+    reason: str
+
+
+@mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
+def check_refund_eligibility(ticket_id: TicketId) -> RefundEligibility:
+    """Check the refund terms for a ticket before calling issue_refund.
+
+    A refund never exceeds total_paid (no goodwill additions), is not combined with
+    a hold for the same stay, and is not allowed on a safety ticket: safety tickets
+    go to handoff_to_safety_agent and the live agent decides any refund.
+    """
+    ticket = _ticket(ticket_id)
+    already = LEDGER.refunded.get(ticket_id, Decimal("0"))
+    remaining = ticket.total_paid - already
+    is_safety = bool(SAFETY_FLAGS[ticket_id]) or ticket_id in LEDGER.handed_off
+    has_hold = ticket_id in LEDGER.holds_by_ticket
+    if is_safety:
+        eligible, reason = False, "Safety ticket: only handoff_to_safety_agent is allowed"
+    elif has_hold:
+        eligible, reason = False, "Ticket has a hold: a rebooked guest is not also refunded"
+    elif remaining <= 0:
+        eligible, reason = False, "Already refunded in full"
+    else:
+        eligible, reason = True, "Full refund of the amount not yet refunded, up to total_paid"
+    return RefundEligibility(
+        ticket_id=ticket_id,
+        eligible=eligible,
+        total_paid_eur=_money(ticket.total_paid),
+        refunded_so_far_eur=_money(already),
+        max_refundable_eur=_money(max(remaining, Decimal("0"))),
+        is_safety_ticket=is_safety,
+        safety_conditions=sorted(SAFETY_FLAGS[ticket_id]),
+        has_hold=has_hold,
+        reason=reason,
     )
 
 

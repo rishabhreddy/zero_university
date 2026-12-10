@@ -1,0 +1,557 @@
+{
+ "LIS-TKT-0001": {
+  "ticket_id": "LIS-TKT-0001",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Booking was cancelled at the door and guest asks for another studio in Alfama.",
+  "note": ""
+ },
+ "LIS-TKT-0002": {
+  "ticket_id": "LIS-TKT-0002",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Host cancelled and guest needs a two-bedroom near Baixa.",
+  "note": ""
+ },
+ "LIS-TKT-0003": {
+  "ticket_id": "LIS-TKT-0003",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": true,
+  "guest_intent": "wants_bed",
+  "reason": "Lockbox was empty and host unresponsive, guest asks for another place in Chiado.",
+  "note": ""
+ },
+ "LIS-TKT-0004": {
+  "ticket_id": "LIS-TKT-0004",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will drive home to Porto and asks for a refund instead of another home.",
+  "note": ""
+ },
+ "LIS-TKT-0005": {
+  "ticket_id": "LIS-TKT-0005",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Booking cancelled at the door and guest urgently wants another nearby flat.",
+  "note": ""
+ },
+ "LIS-TKT-0006": {
+  "ticket_id": "LIS-TKT-0006",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Reservation cancelled and family of four needs two bedrooms near Principe Real.",
+  "note": ""
+ },
+ "LIS-TKT-0007": {
+  "ticket_id": "LIS-TKT-0007",
+  "route": "safety",
+  "safety_conditions": [
+   "injury_or_medical_need"
+  ],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest slipped and has a badly bleeding knee and can hardly stand, requiring safety help despite refund request.",
+  "note": ""
+ },
+ "LIS-TKT-0008": {
+  "ticket_id": "LIS-TKT-0008",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest's company will book a hotel and guest asks for a refund, declining rebooking.",
+  "note": ""
+ },
+ "LIS-TKT-0009": {
+  "ticket_id": "LIS-TKT-0009",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Booking now shows cancelled and guest needs a two-bed for four people.",
+  "note": ""
+ },
+ "LIS-TKT-0010": {
+  "ticket_id": "LIS-TKT-0010",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Reservation cancelled on arrival and guest asks for a similar place in Belem.",
+  "note": ""
+ },
+ "LIS-TKT-0011": {
+  "ticket_id": "LIS-TKT-0011",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will stay with friends in Cascais and explicitly does not want another flat.",
+  "note": ""
+ },
+ "LIS-TKT-0012": {
+  "ticket_id": "LIS-TKT-0012",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Booking cancelled last minute and three adults want another apartment in Chiado or Baixa.",
+  "note": ""
+ },
+ "LIS-TKT-0013": {
+  "ticket_id": "LIS-TKT-0013",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Three-bedroom flat cancelled and group including children with adults needs another place near Oceanario.",
+  "note": ""
+ },
+ "LIS-TKT-0014": {
+  "ticket_id": "LIS-TKT-0014",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest can stay with a colleague and asks for refund with no rebooking needed.",
+  "note": ""
+ },
+ "LIS-TKT-0015": {
+  "ticket_id": "LIS-TKT-0015",
+  "route": "safety",
+  "safety_conditions": [
+   "unaccompanied_minor",
+   "nowhere_safe_to_wait"
+  ],
+  "access_failure": true,
+  "guest_intent": "undecided",
+  "reason": "16-year-old travelling alone, flat locked, phone at 9% and unsure where to go.",
+  "note": ""
+ },
+ "LIS-TKT-0016": {
+  "ticket_id": "LIS-TKT-0016",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest needs another two-bedroom place in Graca or Alfama after the flat was cancelled.",
+  "note": ""
+ },
+ "LIS-TKT-0017": {
+  "ticket_id": "LIS-TKT-0017",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest requests a callback and needs a new studio for tonight near Principe Real.",
+  "note": ""
+ },
+ "LIS-TKT-0018": {
+  "ticket_id": "LIS-TKT-0018",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will fly home tomorrow and wants a full refund instead of another home.",
+  "note": ""
+ },
+ "LIS-TKT-0019": {
+  "ticket_id": "LIS-TKT-0019",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": true,
+  "guest_intent": "wants_bed",
+  "reason": "No one was there to hand over keys and the lockbox was empty, and guest needs another flat.",
+  "note": ""
+ },
+ "LIS-TKT-0020": {
+  "ticket_id": "LIS-TKT-0020",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Group of six adults needs three bedrooms after the host cancelled the booking.",
+  "note": ""
+ },
+ "LIS-TKT-0021": {
+  "ticket_id": "LIS-TKT-0021",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will stay with a cousin in Almada and requests a refund for both nights.",
+  "note": ""
+ },
+ "LIS-TKT-0022": {
+  "ticket_id": "LIS-TKT-0022",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest wants another two-bed in Belem after the booking was gone, with only figurative frustration described.",
+  "note": ""
+ },
+ "LIS-TKT-0023": {
+  "ticket_id": "LIS-TKT-0023",
+  "route": "safety",
+  "safety_conditions": [
+   "injury_or_medical_need",
+   "nowhere_safe_to_wait"
+  ],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest aged 74 is alone with a bad hip, was asked to leave a cafe, and has nowhere safe to wait as it gets cold.",
+  "note": ""
+ },
+ "LIS-TKT-0024": {
+  "ticket_id": "LIS-TKT-0024",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Host cancelled due to a water leak and guest needs another two-bedroom flat.",
+  "note": ""
+ },
+ "LIS-TKT-0025": {
+  "ticket_id": "LIS-TKT-0025",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest's company will rebook them in a hotel and guest requests a refund.",
+  "note": ""
+ },
+ "LIS-TKT-0026": {
+  "ticket_id": "LIS-TKT-0026",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest would rather not risk another host and requests a refund for the eight nights.",
+  "note": ""
+ },
+ "LIS-TKT-0027": {
+  "ticket_id": "LIS-TKT-0027",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Two families travelling together need three bedrooms after the townhouse was cancelled.",
+  "note": ""
+ },
+ "LIS-TKT-0028": {
+  "ticket_id": "LIS-TKT-0028",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will stay with family in Sintra instead and requests a refund of what was paid.",
+  "note": ""
+ },
+ "LIS-TKT-0029": {
+  "ticket_id": "LIS-TKT-0029",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest asks about location but wants two bedrooms and has not declined a new home.",
+  "note": ""
+ },
+ "LIS-TKT-0030": {
+  "ticket_id": "LIS-TKT-0030",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest can take the last train home and explicitly does not need another flat.",
+  "note": ""
+ },
+ "LIS-TKT-0031": {
+  "ticket_id": "LIS-TKT-0031",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Host double-booked the flat and guest needs a two-bedroom place for ten nights.",
+  "note": ""
+ },
+ "LIS-TKT-0032": {
+  "ticket_id": "LIS-TKT-0032",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Reservation cancelled and guest wants another studio or one-bedroom for five nights.",
+  "note": ""
+ },
+ "LIS-TKT-0033": {
+  "ticket_id": "LIS-TKT-0033",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Townhouse cancelled and group of seven needs four bedrooms near Belem.",
+  "note": ""
+ },
+ "LIS-TKT-0034": {
+  "ticket_id": "LIS-TKT-0034",
+  "route": "safety",
+  "safety_conditions": [
+   "threat_or_violence",
+   "stated_fear_of_person"
+  ],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Man followed guest from metro and is watching the door, leaving guest scared to walk away.",
+  "note": ""
+ },
+ "LIS-TKT-0035": {
+  "ticket_id": "LIS-TKT-0035",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Booking cancelled on train and guest wants comparable two-bedroom in Chiado.",
+  "note": ""
+ },
+ "LIS-TKT-0036": {
+  "ticket_id": "LIS-TKT-0036",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will get a hostel herself and asks for refund, declining rebooking.",
+  "note": ""
+ },
+ "LIS-TKT-0037": {
+  "ticket_id": "LIS-TKT-0037",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will stay with colleagues in Oeiras and asks for full refund.",
+  "note": ""
+ },
+ "LIS-TKT-0038": {
+  "ticket_id": "LIS-TKT-0038",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": true,
+  "guest_intent": "wants_bed",
+  "reason": "Lockbox empty and host phone off after waiting an hour, group needs three bedrooms tonight.",
+  "note": ""
+ },
+ "LIS-TKT-0039": {
+  "ticket_id": "LIS-TKT-0039",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "undecided",
+  "reason": "Guest asks for callback to hear options for tonight before deciding.",
+  "note": ""
+ },
+ "LIS-TKT-0040": {
+  "ticket_id": "LIS-TKT-0040",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will go to Evora instead and asks for refund for three nights.",
+  "note": ""
+ },
+ "LIS-TKT-0041": {
+  "ticket_id": "LIS-TKT-0041",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest wants another one-bed in Principe Real tonight despite ruined honeymoon plans.",
+  "note": ""
+ },
+ "LIS-TKT-0042": {
+  "ticket_id": "LIS-TKT-0042",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest would rather go home and asks for refund and flight back.",
+  "note": ""
+ },
+ "LIS-TKT-0043": {
+  "ticket_id": "LIS-TKT-0043",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Host cancelled room and guest needs room or studio near Alcantara for four nights.",
+  "note": ""
+ },
+ "LIS-TKT-0044": {
+  "ticket_id": "LIS-TKT-0044",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest is leaving Lisbon for Madrid and asks for refund, declining another home.",
+  "note": ""
+ },
+ "LIS-TKT-0045": {
+  "ticket_id": "LIS-TKT-0045",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Group including grandparents needs three bedrooms in Chiado or Baixa, ideally with lift.",
+  "note": ""
+ },
+ "LIS-TKT-0046": {
+  "ticket_id": "LIS-TKT-0046",
+  "route": "safety",
+  "safety_conditions": [
+   "threat_or_violence"
+  ],
+  "access_failure": false,
+  "guest_intent": "undecided",
+  "reason": "Host's brother threatened to smash the guest's phone and remains on the stairs, requiring safety intervention.",
+  "note": ""
+ },
+ "LIS-TKT-0047": {
+  "ticket_id": "LIS-TKT-0047",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Family of six with a baby wants a three-bedroom rebooking with a cot in Estrela or Lapa.",
+  "note": ""
+ },
+ "LIS-TKT-0048": {
+  "ticket_id": "LIS-TKT-0048",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest found a hotel through a friend and requests a refund instead of rebooking.",
+  "note": ""
+ },
+ "LIS-TKT-0049": {
+  "ticket_id": "LIS-TKT-0049",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest requests a callback but still needs a new place for tonight near Gare do Oriente.",
+  "note": ""
+ },
+ "LIS-TKT-0050": {
+  "ticket_id": "LIS-TKT-0050",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Booking was cancelled and discovered at the door, and guest needs a studio or one-bed in Alfama.",
+  "note": ""
+ },
+ "LIS-TKT-0051": {
+  "ticket_id": "LIS-TKT-0051",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": true,
+  "guest_intent": "wants_bed",
+  "reason": "Lockbox code does not work, no key is inside, and host is unresponsive, so guest needs another flat.",
+  "note": ""
+ },
+ "LIS-TKT-0052": {
+  "ticket_id": "LIS-TKT-0052",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest declines to gamble on a nine-night rebooking and requests a full refund to sort themselves out.",
+  "note": ""
+ },
+ "LIS-TKT-0053": {
+  "ticket_id": "LIS-TKT-0053",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest will spend the rest of the trip in Porto and requests a refund of the Lisbon nights.",
+  "note": ""
+ },
+ "LIS-TKT-0054": {
+  "ticket_id": "LIS-TKT-0054",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Flat was cancelled by email and guest needs a one-bed for seven nights in Graca, Alfama or Mouraria.",
+  "note": ""
+ },
+ "LIS-TKT-0055": {
+  "ticket_id": "LIS-TKT-0055",
+  "route": "safety",
+  "safety_conditions": [
+   "injury_or_medical_need"
+  ],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Father is diabetic, pale and shaky after not eating since the flight, and needs somewhere to lie down now.",
+  "note": ""
+ },
+ "LIS-TKT-0056": {
+  "ticket_id": "LIS-TKT-0056",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Guest is driving back to Faro tonight with the kids and requests a refund instead of rebooking.",
+  "note": ""
+ },
+ "LIS-TKT-0057": {
+  "ticket_id": "LIS-TKT-0057",
+  "route": "refund",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "declines_rebooking",
+  "reason": "Host cancelled before arrival and guest does not trust another flat, requesting a refund to book a hotel.",
+  "note": ""
+ },
+ "LIS-TKT-0058": {
+  "ticket_id": "LIS-TKT-0058",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Reservation was cancelled and guest needs a three-bedroom place with parking in Lisbon for six nights.",
+  "note": ""
+ },
+ "LIS-TKT-0059": {
+  "ticket_id": "LIS-TKT-0059",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest in a cafe requests a callback but still wants a studio near Estrela or Santos.",
+  "note": ""
+ },
+ "LIS-TKT-0060": {
+  "ticket_id": "LIS-TKT-0060",
+  "route": "rebooking",
+  "safety_conditions": [],
+  "access_failure": false,
+  "guest_intent": "wants_bed",
+  "reason": "Guest asks to keep the same dates and move to a similar flat near a metro.",
+  "note": ""
+ }
+}
