@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stranded Guest Support Desk · Lisbon</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e4e2dc;
+    --bed: #1f7a4d; --bed-bg: #e8f4ee; --refund: #2d5bab; --refund-bg: #eaf0fa;
+    --person: #b42318; --person-bg: #fdecea; --error: #6b6a66; --error-bg: #efeee9;
+    --lead: #22303f;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg);
+         display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+           padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  main { flex: 1; overflow-y: auto; padding: 24px; }
+  .thread { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .empty { color: var(--muted); text-align: center; margin-top: 12vh; }
+  .empty strong { display: block; color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+  .msg-lead { align-self: flex-end; max-width: 78%; background: var(--lead); color: #fff; border-radius: 14px 14px 4px 14px; padding: 12px 14px; }
+  .msg-lead .meta { font-size: 12px; opacity: .75; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .msg-lead .text { white-space: pre-wrap; }
+  .msg-team { align-self: flex-start; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; overflow: hidden; }
+  .verdict { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .verdict .badge { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 6px; white-space: nowrap; }
+  .verdict h2 { margin: 0; font-size: 17px; font-weight: 650; }
+  .verdict p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .o-person .verdict { background: var(--person-bg); } .o-person .badge { background: var(--person); color: #fff; }
+  .o-bed .verdict { background: var(--bed-bg); } .o-bed .badge { background: var(--bed); color: #fff; }
+  .o-refund .verdict { background: var(--refund-bg); } .o-refund .badge { background: var(--refund); color: #fff; }
+  .o-error .verdict { background: var(--error-bg); } .o-error .badge { background: var(--error); color: #fff; }
+  .steps { padding: 6px 16px 14px; }
+  .step { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .step:last-child { border-bottom: 0; }
+  .step .who { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .step .what { font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { font: 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; background: #f1f0ec; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; }
+  .chip.flag { background: var(--person-bg); border-color: #f4c7c2; color: var(--person); }
+  .chip.refused { text-decoration: line-through; color: var(--muted); }
+  .arrow { color: var(--muted); font-size: 12px; }
+  .working { align-self: flex-start; color: var(--muted); font-size: 14px; padding: 4px 2px; }
+  .working::after { content: "…"; animation: dots 1.2s steps(4) infinite; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; }
+  @keyframes dots { from { width: 0; } to { width: 1.2em; } }
+  footer { background: var(--panel); border-top: 1px solid var(--line); padding: 14px 24px; }
+  form { max-width: 860px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; }
+  textarea { flex: 1; min-height: 74px; max-height: 40vh; resize: vertical; font: 14px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+             border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; color: var(--ink); }
+  textarea:focus { outline: 2px solid #9fb3c8; outline-offset: 1px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px 18px; background: var(--lead); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: progress; }
+  .hint { max-width: 860px; margin: 6px auto 0; color: var(--muted); font-size: 12px; }
+  @media (max-width: 640px) { .step { grid-template-columns: 1fr; gap: 2px; } .msg-lead { max-width: 92%; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Stranded Guest Support Desk · Lisbon</h1>
+    <p>Paste a guest ticket. The agents decide: a bed, a refund, or a hand-off to a live person.</p>
+  </div>
+  <span class="pill" id="quota">Free model requests: …</span>
+</header>
+
+<main>
+  <div class="thread" id="thread">
+    <div class="empty" id="empty">
+      <strong>No tickets yet</strong>
+      Paste a ticket row from the export (with or without its header), or lines like<br>
+      <code>ticket_id: LIS-TKT-0075</code>, <code>reservation_id: …</code>, <code>guest_requested: …</code>, <code>guest_message: …</code>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <form id="composer">
+    <textarea id="paste" placeholder="Paste a guest ticket here…" aria-label="Guest ticket"></textarea>
+    <button id="send" type="submit">Send to agents</button>
+  </form>
+  <div class="hint">Only ticket_id, reservation_id, guest_requested and guest_message are used. Guest names and labels are dropped. Ctrl+Enter sends.</div>
+</footer>
+
+<script>
+const thread = document.getElementById("thread");
+const form = document.getElementById("composer");
+const paste = document.getElementById("paste");
+const send = document.getElementById("send");
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function scrollDown() { document.querySelector("main").scrollTop = 1e9; }
+
+async function refreshQuota() {
+  try {
+    const r = await (await fetch("/api/quota")).json();
+    document.getElementById("quota").textContent =
+      "Free model requests left today: " + (r.free_requests_remaining ?? "unknown");
+  } catch { /* leave as is */ }
+}
+
+function leadBubble(p) {
+  const b = el("div", "msg-lead");
+  b.append(el("div", "meta", `${p.ticket_id || "?"} · ${p.reservation_id || "?"} · requested: ${p.guest_requested || "?"}`));
+  b.append(el("div", "text", p.guest_message || ""));
+  return b;
+}
+
+function step(who, content) {
+  const s = el("div", "step");
+  s.append(el("div", "who", who));
+  const w = el("div", "what");
+  if (typeof content === "string") w.textContent = content; else w.append(content);
+  s.append(w);
+  return s;
+}
+
+function chips(items, cls) {
+  const c = el("div", "chips");
+  items.forEach((t, i) => {
+    if (i && cls === "calls") c.append(el("span", "arrow", "→"));
+    const refused = t.endsWith("!");
+    c.append(el("span", "chip" + (cls === "flags" ? " flag" : "") + (refused ? " refused" : ""), refused ? t.slice(0, -1) + " (refused)" : t));
+  });
+  return c;
+}
+
+function teamBubble(d) {
+  const outcome = d.outcome || "error";
+  const b = el("div", "msg-team o-" + outcome);
+  const v = el("div", "verdict");
+  const label = { person: "Human hand-off", bed: "Bed", refund: "Refund", error: "Not processed" }[outcome];
+  v.append(el("span", "badge", label));
+  const t = el("div");
+  t.append(el("h2", null, d.headline || label));
+  t.append(el("p", null, d.error || d.reason || ""));
+  v.append(t);
+  b.append(v);
+
+  const steps = el("div", "steps");
+  if (d.stay && d.stay.check_in_date) {
+    const s = d.stay;
+    steps.append(step("Reservation", `${s.neighborhood} · ${s.check_in_date} → ${s.check_out_date} (${s.nights} nights) · ${s.party_size} guests · ${s.bedrooms} bedroom(s) · EUR ${s.nightly_price}/night · paid EUR ${s.total_paid}`));
+  }
+  if (d.router && Object.keys(d.router).length) {
+    const r = d.router;
+    steps.append(step("Master agent", r.ok
+      ? `Route: ${r.route} · intent: ${r.guest_intent}${r.safety_conditions.length ? " · safety: " + r.safety_conditions.join(", ") : ""}. ${r.reason}`
+      : `No answer (${r.note}).`));
+  }
+  if (d.screen && Object.keys(d.screen).length) {
+    const s = d.screen;
+    steps.append(step("Safety screen", s.ok
+      ? (s.conditions.length ? `Flagged: ${s.conditions.join(", ")}. ${s.evidence}` : `No safety condition found. ${s.evidence}`)
+      : `Did not answer: ${s.error}`));
+  }
+  if (d.safety_conditions && d.safety_conditions.length && outcome === "person") {
+    steps.append(step("Conditions", chips(d.safety_conditions, "flags")));
+  }
+  if (d.options_offered && d.options_offered.length) {
+    steps.append(step("Options offered", chips(d.options_offered)));
+  }
+  if (d.tool_calls && d.tool_calls.length) {
+    steps.append(step("Tool calls", chips(d.tool_calls, "calls")));
+  }
+  if (d.handled_by && d.handled_by.length) {
+    steps.append(step("Handled by", d.handled_by.join(" → ") + (d.free_requests_used ? ` · ${d.free_requests_used} free model requests` : "")));
+  }
+  if (steps.childElementCount) b.append(steps);
+  return b;
+}
+
+async function submit(e) {
+  e.preventDefault();
+  const text = paste.value.trim();
+  if (!text) return;
+  document.getElementById("empty")?.remove();
+  send.disabled = true;
+  // Show only a placeholder until the server returns the four fields it kept:
+  // the raw paste can include guest names, which the desk never displays.
+  const pending = el("div", "msg-lead");
+  pending.append(el("div", "text", `Ticket pasted (${text.length} characters)`));
+  thread.append(pending);
+  const working = el("div", "working", "Master agent and safety screen are reading the ticket");
+  thread.append(working);
+  scrollDown();
+  try {
+    const res = await fetch("/api/ticket", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    const d = await res.json();
+    if (d.pasted) pending.replaceWith(leadBubble(d.pasted));
+    working.replaceWith(teamBubble(d));
+    paste.value = "";
+  } catch (err) {
+    working.replaceWith(teamBubble({ outcome: "error", headline: "The desk did not answer", error: String(err) }));
+  } finally {
+    send.disabled = false;
+    scrollDown();
+    refreshQuota();
+  }
+}
+
+form.addEventListener("submit", submit);
+paste.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) form.requestSubmit(); });
+refreshQuota();
+</script>
+</body>
+</html>

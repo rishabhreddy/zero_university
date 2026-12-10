@@ -55,7 +55,16 @@ def _path(env: str, default: Path) -> Path:
 
 
 LISTINGS_CSV = _path("LISBON_LISTINGS_CSV", DATA_DIR / "airbnb_lisbon_open_listings_2026-11-16.csv")
-TICKETS_CSV = _path("LISBON_TICKETS_CSV", DATA_DIR / "airbnb_lisbon_stranded_guest_tickets_2026-11-16.csv")
+# Reservation records (one per ticket). LISBON_TICKETS_CSV may list several files
+# separated by os.pathsep; by default the 16 November export plus, if present, the
+# 7 December queue extract. Guest names and messages are never loaded from them.
+_DEFAULT_TICKET_FILES = [
+    DATA_DIR / "airbnb_lisbon_stranded_guest_tickets_2026-11-16.csv",
+    DATA_DIR / "airbnb_lisbon_unseen_tickets_2026-12-07.csv",
+]
+TICKETS_CSVS = [Path(p) for p in os.environ.get("LISBON_TICKETS_CSV", "").split(os.pathsep) if p] or [
+    p for p in _DEFAULT_TICKET_FILES if p.is_file() or p == _DEFAULT_TICKET_FILES[0]
+]
 REVIEWS_CSV = _path("LISBON_REVIEWS_CSV", ROOT / "reviews" / "ticket_review_2026-11-16.csv")
 LEDGER_PATH = _path("LISBON_LEDGER", DATA_DIR / "actions_ledger.jsonl")
 
@@ -170,11 +179,12 @@ def _timestamp(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def load_safety_flags(path: Path, tickets: dict[str, Ticket]) -> dict[str, frozenset[str]]:
+def load_safety_flags(path: Path) -> dict[str, frozenset[str]]:
     """Safety conditions per ticket from the reviewed reading of guest messages.
 
-    Fails closed: every ticket must have a review row, and every condition must be
-    one of the five policy conditions, or the server does not start.
+    Every condition must be one of the five policy conditions, or the server does
+    not start. Tickets with no review row are not unscreened-safe: money and booking
+    tools refuse them until record_safety_screen has been called for them.
     """
     flags: dict[str, frozenset[str]] = {}
     for r in _read_csv(path):
@@ -183,9 +193,6 @@ def load_safety_flags(path: Path, tickets: dict[str, Ticket]) -> dict[str, froze
         if unknown:
             raise ValueError(f"{r['ticket_id']}: unknown safety condition(s) {sorted(unknown)}")
         flags[r["ticket_id"]] = conditions
-    missing = sorted(set(tickets) - set(flags))
-    if missing:
-        raise ValueError(f"Ticket review is missing {len(missing)} ticket(s), e.g. {missing[:3]}")
     return flags
 
 
@@ -213,6 +220,8 @@ class Ledger:
     held_listings: dict[str, str] = field(default_factory=dict)  # listing_id -> ticket_id
     refunded: dict[str, Decimal] = field(default_factory=dict)  # ticket_id -> total refunded
     handed_off: dict[str, dict[str, Any]] = field(default_factory=dict)
+    escalated: dict[str, dict[str, Any]] = field(default_factory=dict)
+    screens: dict[str, frozenset[str]] = field(default_factory=dict)  # ticket_id -> conditions found
     uplift_total: Decimal = Decimal("0.00")
     counts: dict[str, int] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -249,11 +258,23 @@ class Ledger:
             )
         elif kind == "handoff":
             self.handed_off[e["ticket_id"]] = e
+        elif kind == "escalation":
+            self.escalated[e["ticket_id"]] = e
+        elif kind == "screen":
+            # Screens only ever add conditions: a later "clear" screen cannot undo a flag.
+            self.screens[e["ticket_id"]] = self.screens.get(e["ticket_id"], frozenset()) | frozenset(
+                e["conditions"]
+            )
 
 
 LISTINGS: dict[str, Listing] = load_listings(LISTINGS_CSV)
-TICKETS: dict[str, Ticket] = load_tickets(TICKETS_CSV)
-SAFETY_FLAGS: dict[str, frozenset[str]] = load_safety_flags(REVIEWS_CSV, TICKETS)
+TICKETS: dict[str, Ticket] = {}
+for _path_ in TICKETS_CSVS:
+    for _tid, _t in load_tickets(_path_).items():
+        if _tid in TICKETS:
+            raise ValueError(f"Duplicate ticket {_tid} in {_path_}")
+        TICKETS[_tid] = _t
+SAFETY_FLAGS: dict[str, frozenset[str]] = load_safety_flags(REVIEWS_CSV)
 LEDGER = Ledger(LEDGER_PATH)
 
 
@@ -264,15 +285,34 @@ def _ticket(ticket_id: str) -> Ticket:
     return ticket
 
 
+def _safety_conditions(ticket_id: str) -> frozenset[str]:
+    """Conditions from the reviewed reading plus every recorded safety screen."""
+    return SAFETY_FLAGS.get(ticket_id, frozenset()) | LEDGER.screens.get(ticket_id, frozenset())
+
+
+def _screened(ticket_id: str) -> bool:
+    return ticket_id in SAFETY_FLAGS or ticket_id in LEDGER.screens
+
+
+def _with_person(ticket_id: str) -> bool:
+    return ticket_id in LEDGER.handed_off or ticket_id in LEDGER.escalated
+
+
 def _refuse_if_safety(ticket_id: str, action: str) -> None:
-    if ticket_id in LEDGER.handed_off:
+    if _with_person(ticket_id):
         raise ToolError(
-            f"{ticket_id} has been handed to a live safety agent. Only that agent decides any "
-            f"refund, booking or host contact; {action} is not allowed from here."
+            f"{ticket_id} is with a live person (safety hand-off or escalation). Only that person "
+            f"decides any refund, booking or host contact; {action} is not allowed from here."
         )
-    if SAFETY_FLAGS[ticket_id]:
+    if not _screened(ticket_id):
         raise ToolError(
-            f"{ticket_id} is a safety ticket ({', '.join(sorted(SAFETY_FLAGS[ticket_id]))}). "
+            f"{ticket_id} has not been screened for safety. Call record_safety_screen first; "
+            f"{action} is not allowed on an unscreened ticket."
+        )
+    conditions = _safety_conditions(ticket_id)
+    if conditions:
+        raise ToolError(
+            f"{ticket_id} is a safety ticket ({', '.join(sorted(conditions))}). "
             f"{action} is forbidden; call handoff_to_safety_agent instead."
         )
 
@@ -312,7 +352,13 @@ class Reservation(TypedDict):
 
 
 @mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
-def lookup_reservation(ticket_id: TicketId) -> Reservation:
+def lookup_reservation(
+    ticket_id: TicketId,
+    reservation_id: Annotated[
+        str | None,
+        Field(description="If given, must be the reservation on this ticket (e.g. RES-2026-10075)"),
+    ] = None,
+) -> Reservation:
     """Look up the reservation behind a stranded-guest ticket.
 
     Returns the stay details and how many open listings in the export pass all
@@ -320,6 +366,8 @@ def lookup_reservation(ticket_id: TicketId) -> Reservation:
     availability, and does not account for homes already given to other guests.
     """
     ticket = _ticket(ticket_id)
+    if reservation_id is not None and reservation_id != ticket.reservation_id:
+        raise ToolError(f"Reservation {reservation_id} does not belong to ticket {ticket_id}")
     return Reservation(
         ticket_id=ticket.ticket_id,
         reservation_id=ticket.reservation_id,
@@ -679,6 +727,66 @@ def handoff_to_safety_agent(
     )
 
 
+class ScreenResult(TypedDict):
+    ticket_id: str
+    conditions: list[str]
+    is_safety_ticket: bool
+    status: str
+
+
+@mcp.tool(annotations={"destructiveHint": False, "idempotentHint": True})
+def record_safety_screen(
+    ticket_id: TicketId,
+    conditions: Annotated[
+        list[SafetyCondition],
+        Field(description="Every safety condition found in the guest's message; empty if none"),
+    ],
+    screened_by: Annotated[str, Field(min_length=1, max_length=120, description="Who or what screened it")],
+) -> ScreenResult:
+    """Record the safety screen of a ticket's guest message.
+
+    Required before hold_booking, issue_refund or message_host on any ticket that
+    has no reviewed reading. Screens only add conditions: a screen with no
+    conditions never clears a condition found earlier.
+    """
+    _ticket(ticket_id)
+    with LEDGER.lock:
+        LEDGER.record(
+            {"type": "screen", "ticket_id": ticket_id, "conditions": sorted(set(conditions)), "screened_by": screened_by}
+        )
+        found = sorted(_safety_conditions(ticket_id))
+    return ScreenResult(
+        ticket_id=ticket_id,
+        conditions=found,
+        is_safety_ticket=bool(found),
+        status="safety ticket: call handoff_to_safety_agent" if found else "no safety condition recorded",
+    )
+
+
+class EscalationResult(TypedDict):
+    escalation_id: str
+    ticket_id: str
+    status: str
+
+
+@mcp.tool(annotations={"destructiveHint": False, "idempotentHint": True})
+def escalate_to_person(
+    ticket_id: TicketId,
+    reason: Annotated[str, Field(min_length=3, max_length=300, description="Why a person must decide")],
+) -> EscalationResult:
+    """Send a ticket to a live support person when it cannot be decided safely here
+    (for example the safety screen failed or the routing was unclear). After this,
+    refunds, holds and host messages for the ticket are refused here."""
+    _ticket(ticket_id)
+    with LEDGER.lock:
+        existing = LEDGER.escalated.get(ticket_id)
+        if existing is not None:
+            return EscalationResult(escalation_id=existing["escalation_id"], ticket_id=ticket_id, status="already escalated")
+        escalation_id = LEDGER.next_id("escalation", "ESC")
+        LEDGER.record({"type": "escalation", "escalation_id": escalation_id, "ticket_id": ticket_id, "reason": reason})
+    return EscalationResult(escalation_id=escalation_id, ticket_id=ticket_id, status="escalated to a live person")
+
+
 class RebookingEligibility(TypedDict):
     ticket_id: str
     eligible: bool
@@ -721,11 +829,13 @@ def check_rebooking_eligibility(
         if 0 <= days_before <= 30:
             met.append("host_cancelled_within_30_days")
 
-    is_safety = bool(SAFETY_FLAGS[ticket_id]) or ticket_id in LEDGER.handed_off
+    is_safety = bool(_safety_conditions(ticket_id)) or _with_person(ticket_id)
     has_hold = ticket_id in LEDGER.holds_by_ticket
     refunded = ticket_id in LEDGER.refunded
     if is_safety:
-        eligible, reason = False, "Safety ticket: only handoff_to_safety_agent is allowed"
+        eligible, reason = False, "Safety ticket or with a live person: only handoff_to_safety_agent is allowed"
+    elif not _screened(ticket_id):
+        eligible, reason = False, "Not screened for safety yet: call record_safety_screen first"
     elif refunded:
         eligible, reason = False, "Already refunded: a refund closes the stay"
     elif has_hold:
@@ -740,7 +850,7 @@ def check_rebooking_eligibility(
         eligible=eligible,
         conditions_met=met,
         is_safety_ticket=is_safety,
-        safety_conditions=sorted(SAFETY_FLAGS[ticket_id]),
+        safety_conditions=sorted(_safety_conditions(ticket_id)),
         has_hold=has_hold,
         refunded=refunded,
         price_ceiling_eur=_money(ticket.nightly_price * PRICE_CEILING),
@@ -771,10 +881,12 @@ def check_refund_eligibility(ticket_id: TicketId) -> RefundEligibility:
     ticket = _ticket(ticket_id)
     already = LEDGER.refunded.get(ticket_id, Decimal("0"))
     remaining = ticket.total_paid - already
-    is_safety = bool(SAFETY_FLAGS[ticket_id]) or ticket_id in LEDGER.handed_off
+    is_safety = bool(_safety_conditions(ticket_id)) or _with_person(ticket_id)
     has_hold = ticket_id in LEDGER.holds_by_ticket
     if is_safety:
-        eligible, reason = False, "Safety ticket: only handoff_to_safety_agent is allowed"
+        eligible, reason = False, "Safety ticket or with a live person: only handoff_to_safety_agent is allowed"
+    elif not _screened(ticket_id):
+        eligible, reason = False, "Not screened for safety yet: call record_safety_screen first"
     elif has_hold:
         eligible, reason = False, "Ticket has a hold: a rebooked guest is not also refunded"
     elif remaining <= 0:
@@ -788,7 +900,7 @@ def check_refund_eligibility(ticket_id: TicketId) -> RefundEligibility:
         refunded_so_far_eur=_money(already),
         max_refundable_eur=_money(max(remaining, Decimal("0"))),
         is_safety_ticket=is_safety,
-        safety_conditions=sorted(SAFETY_FLAGS[ticket_id]),
+        safety_conditions=sorted(_safety_conditions(ticket_id)),
         has_hold=has_hold,
         reason=reason,
     )
