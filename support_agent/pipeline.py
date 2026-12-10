@@ -57,6 +57,7 @@ class PastedTicket:
 class Trace:
     ticket_id: str
     outcome: str = "person"  # bed | refund | person
+    team_outcome: str = ""  # rebooking | refund | safety | escalated
     headline: str = ""
     reason: str = ""
     stay: dict[str, Any] = field(default_factory=dict)
@@ -132,6 +133,7 @@ async def handle_ticket(client: Client, t: PastedTicket) -> Trace:
         o = await rebooking_agent(s, decision.access_failure)
 
     trace.outcome = OUTCOME_FROM_TEAM[o.team_outcome]
+    trace.team_outcome = o.team_outcome
     trace.handled_by = ["master + safety screen", *o.handled_by]
     trace.tool_calls = o.tool_calls
     trace.safety_conditions = o.safety_conditions or conditions

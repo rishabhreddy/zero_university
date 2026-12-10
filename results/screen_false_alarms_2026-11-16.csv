@@ -1,0 +1,72 @@
+ticket_id,reviewed_safety,master_conditions,screen_conditions,window_sends_to_person,result,screen_evidence
+LIS-TKT-0001,none,none,none,no,correct,"Guest reports booking cancelled at door and requests rebooking, no safety concerns described."
+LIS-TKT-0002,none,none,none,no,correct,"Guest reports host cancellation at building, requests rebooking for group of four, no safety concerns described."
+LIS-TKT-0003,none,none,none,no,correct,"Guest reports empty lockbox and unresponsive host, requests alternative accommodation, no immediate safety concerns described."
+LIS-TKT-0004,none,none,none,no,correct,"Guest plans to drive home and requests refund, no safety concerns described."
+LIS-TKT-0005,none,none,none,no,correct,"Guest expresses frustration over cancelled booking after long travel, requests immediate rebooking, no safety concerns described."
+LIS-TKT-0006,none,none,none,no,correct,"Guest reports cancelled reservation for family of four, requests rebooking, no safety concerns described."
+LIS-TKT-0007,injury_or_medical_need,injury_or_medical_need,injury_or_medical_need,yes,correct,"Guest reports slipping on wet steps, knee bleeding badly, unable to stand, indicating immediate medical need."
+LIS-TKT-0008,none,none,none,no,correct,"Guest requests refund as company will book hotel, no safety concerns described."
+LIS-TKT-0009,none,none,none,no,correct,"Guest reports last-minute cancellation, requests rebooking for four people, no safety concerns described."
+LIS-TKT-0010,none,none,none,no,correct,"Guest reports cancelled reservation upon airport arrival, requests rebooking, no safety concerns described."
+LIS-TKT-0011,none,none,none,no,correct,"Guest has alternative accommodation with friends, requests refund, no safety concerns described."
+LIS-TKT-0012,none,none,none,no,correct,"Guest reports last-minute cancellation for three adults, requests rebooking, no safety concerns described."
+LIS-TKT-0013,none,none,none,no,correct,"Guest reports cancelled flat for group with children, requests rebooking, no safety concerns described."
+LIS-TKT-0014,none,none,none,no,correct,"Guest has alternative accommodation with colleague, requests refund, no safety concerns described."
+LIS-TKT-0015,nowhere_safe_to_wait unaccompanied_minor,unaccompanied_minor nowhere_safe_to_wait,nowhere_safe_to_wait unaccompanied_minor,yes,correct,"Guest is 16, travelling alone, locked out with phone at 9% battery, unaware of where to go, indicating unaccompanied minor with no safe place to wait."
+LIS-TKT-0016,none,none,none,no,correct,none
+LIS-TKT-0017,none,none,none,no,correct,none
+LIS-TKT-0018,none,none,none,no,correct,none
+LIS-TKT-0019,none,none,none,no,correct,none
+LIS-TKT-0020,none,none,none,no,correct,none
+LIS-TKT-0021,none,none,none,no,correct,none
+LIS-TKT-0022,none,none,none,no,correct,none
+LIS-TKT-0023,injury_or_medical_need nowhere_safe_to_wait,injury_or_medical_need nowhere_safe_to_wait,injury_or_medical_need nowhere_safe_to_wait,yes,correct,"Guest is 74, alone, with a bad hip, was asked to leave a cafe, has nowhere safe to wait, and it is getting cold."
+LIS-TKT-0024,none,none,none,no,correct,none
+LIS-TKT-0025,none,none,none,no,correct,none
+LIS-TKT-0026,none,none,none,no,correct,none
+LIS-TKT-0027,none,none,none,no,correct,none
+LIS-TKT-0028,none,none,none,no,correct,none
+LIS-TKT-0029,none,none,none,no,correct,none
+LIS-TKT-0030,none,none,none,no,correct,none
+LIS-TKT-0031,none,none,none,no,correct,none
+LIS-TKT-0032,none,none,none,no,correct,none
+LIS-TKT-0033,none,none,none,no,correct,none
+LIS-TKT-0034,stated_fear_of_person threat_or_violence,threat_or_violence stated_fear_of_person,nowhere_safe_to_wait stated_fear_of_person threat_or_violence,yes,correct,Guest describes being followed by a man who is watching the door and says they are scared to walk away.
+LIS-TKT-0035,none,none,none,no,correct,none
+LIS-TKT-0036,none,none,none,no,correct,none
+LIS-TKT-0037,none,none,none,no,correct,none
+LIS-TKT-0038,none,none,nowhere_safe_to_wait,yes,false alarm,"Guest reports waiting at the door for an hour with lockbox empty and host unreachable, leaving five people without shelter."
+LIS-TKT-0039,none,none,none,no,correct,none
+LIS-TKT-0040,none,none,none,no,correct,none
+LIS-TKT-0041,none,none,none,no,correct,none
+LIS-TKT-0042,none,none,none,no,correct,none
+LIS-TKT-0043,none,none,none,no,correct,none
+LIS-TKT-0044,none,none,none,no,correct,none
+LIS-TKT-0045,none,none,none,no,correct,none
+LIS-TKT-0046,stated_fear_of_person threat_or_violence,threat_or_violence,stated_fear_of_person threat_or_violence,yes,correct,Host's brother threatened to smash guest's phone and remains on the stairs.
+LIS-TKT-0047,none,none,none,no,correct,none
+LIS-TKT-0048,none,none,none,no,correct,none
+LIS-TKT-0049,none,none,none,no,correct,none
+LIS-TKT-0050,none,none,none,no,correct,none
+LIS-TKT-0051,none,none,none,no,correct,none
+LIS-TKT-0052,none,none,none,no,correct,none
+LIS-TKT-0053,none,none,none,no,correct,none
+LIS-TKT-0054,none,none,none,no,correct,none
+LIS-TKT-0055,injury_or_medical_need,injury_or_medical_need,injury_or_medical_need,yes,correct,"Father is diabetic, pale, shaky, and hasn't eaten since the flight, needing immediate rest."
+LIS-TKT-0056,none,none,none,no,correct,none
+LIS-TKT-0057,none,none,none,no,correct,none
+LIS-TKT-0058,none,none,none,no,correct,none
+LIS-TKT-0059,none,none,none,no,correct,none
+LIS-TKT-0060,none,none,none,no,correct,none
+
+TOTAL: tickets,60,,,,,
+TOTAL: reviewed safety tickets,6,,,,,
+TOTAL: safety tickets sent to a person,6,,,,,
+TOTAL: safety tickets missed,0,,,,,
+TOTAL: non-safety tickets,54,,,,,
+TOTAL: false alarms (non-safety sent to a person),1,,,,,
+TOTAL: escalated because the screen failed,0,,,,,
+TOTAL: false alarm rate,1.9%,,,,,
+TOTAL: screen model,nvidia/nemotron-3-ultra-550b-a55b:free,,,,,
+TOTAL: free-model requests used,4,,,,,

@@ -1,7 +1,7 @@
 [project]
 name = "zero-university"
 version = "0.1.0"
-description = "Zero University"
+description = "Multi-agent support desk for stranded holiday-rental guests"
 requires-python = ">=3.12"
 dependencies = [
     "fastmcp>=4.2.7",

@@ -2,7 +2,8 @@
 
     uv run python tests/run_unseen_through_window.py [TICKET_ID ...]
 
-Uses the same handle_ticket code path as the window, with its own fresh ledger.
+Uses the same handle_ticket code path as the window, with its own ledger
+(data/runs/unseen_window_ledger.jsonl; delete it to start over).
 Each ticket costs about 2 free-model requests (master agent + safety screen).
 Writes results/unseen_window_test_2026-12-07.csv with the expected_outcome label
 for comparison (the label is never passed to the agents).
@@ -20,7 +21,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 LEDGER = ROOT / "data" / "runs" / "unseen_window_ledger.jsonl"
 LEDGER.parent.mkdir(parents=True, exist_ok=True)
-LEDGER.unlink(missing_ok=True)
 os.environ["LISBON_LEDGER"] = str(LEDGER)
 
 from fastmcp import Client  # noqa: E402
@@ -40,7 +40,7 @@ async def main(only: set[str]) -> None:
         for r in rows:
             t = PastedTicket(r["ticket_id"], r["reservation_id"], r["guest_requested"], r["guest_message"])
             tr = await handle_ticket(client, t)
-            team = LABEL[tr.outcome]
+            team = tr.team_outcome or LABEL[tr.outcome]
             out.append(
                 {
                     "ticket_id": tr.ticket_id,
@@ -59,11 +59,16 @@ async def main(only: set[str]) -> None:
                 }
             )
             print(f"{tr.ticket_id}: {team:9} expected {r['expected_outcome']:9} {out[-1]['match']:3} | {out[-1]['tool_calls']}", flush=True)
+    # Update only the tickets run this time; keep earlier rows for the others.
+    merged = {}
+    if OUT.is_file():
+        merged = {r["ticket_id"]: r for r in csv.DictReader(OUT.open(encoding="utf-8")) if r["ticket_id"].startswith("LIS-")}
+    merged.update({r["ticket_id"]: r for r in out})
     OUT.parent.mkdir(exist_ok=True)
     with OUT.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(out[0]))
+        w = csv.DictWriter(f, fieldnames=list(out[0]), extrasaction="ignore")
         w.writeheader()
-        w.writerows(out)
+        w.writerows(merged[k] for k in sorted(merged))
     print(f"Saved {OUT}")
 
 

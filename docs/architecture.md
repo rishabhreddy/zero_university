@@ -1,4 +1,4 @@
-# Build prompt: Lisbon check-in incident support agent team
+# Architecture: Lisbon stranded-guest support agents
 
 ## Goal
 
@@ -69,8 +69,21 @@ The OpenRouter key is on the free tier: **50 free-model requests a day**. A mode
 - **Job:** check the refund terms first, then refund the full `total_paid` (never more) with the policy reason.
 - It handles tickets routed to it directly and tickets handed over by the rebooking agent.
 
+## Chat window
+
+`support_agent/app.py` serves a local page (127.0.0.1:8765) where a support lead pastes one ticket. Only `ticket_id`, `reservation_id`, `guest_requested` and `guest_message` are kept; stay details come from the reservation record.
+
+Each pasted ticket goes through `support_agent/pipeline.py`:
+1. `lookup_reservation` checks that the ticket and reservation match.
+2. The master agent and an independent safety screen (`support_agent/screen.py`, a safety-only prompt on a second free model) read the message in parallel.
+3. `record_safety_screen` stores every condition either of them found.
+4. Any condition goes to the safety agent. If either check fails to answer, the ticket goes to `escalate_to_person`. Otherwise the ticket goes to the rebooking or refund agent.
+
+New tickets have no reviewed reading, so the server refuses refunds, holds and host messages until a safety screen has been recorded.
+
 ## Policy rules the tools enforce in code
-- **Safety tickets:** no `hold_booking`, `issue_refund` or `message_host`, and none after a hand-off either.
+- **Safety tickets:** no `hold_booking`, `issue_refund` or `message_host`, and none after a hand-off or escalation either.
+- **Unscreened tickets:** the same three tools refuse a ticket with no reviewed reading and no recorded safety screen.
 - **Refund cap:** refunds on a ticket never total more than `total_paid`.
 - **One remedy per stay:** a hold or a refund, never both.
 - **Comparable home:** all five tests pass (dates with no gap, party size, bedrooms, status `available`, price ≤ 120%). Each home is held for one guest only, and total uplift stays within EUR 9,000.
@@ -90,7 +103,7 @@ Saved to `results/lisbon_results_2026-11-16.csv`, one row per `ticket_id`:
 | `ticket_id` | Ticket |
 | `route` | The master agent's route |
 | `team_outcome` | Final outcome: `rebooking`, `refund`, `safety` or `escalated` |
-| `expected_outcome` | Your label from the ticket export |
+| `expected_outcome` | Label from the ticket export, used only for scoring |
 | `match` | Whether `team_outcome` equals `expected_outcome` |
 | `tool_calls` | MCP tool calls in order, e.g. `lookup_reservation > check_rebooking_eligibility > search_open_listings > hold_booking` |
 | `listing_id`, `nightly_price`, `uplift_eur` | For holds |

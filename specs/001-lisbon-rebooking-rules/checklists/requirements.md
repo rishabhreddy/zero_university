@@ -33,6 +33,6 @@
 
 - Validation pass 1 (2026-12-03): all items pass. Field names such as `expected_outcome` and listing ID ranges are named because the policy names them; they describe the incident data, not how it is processed.
 - The neighbouring-neighbourhood map is an assumption that the policy team should confirm. It affects only which comparable home is preferred, never whether a guest gets one.
-- The open-listings export (450 rows) is a dependency: rebookings cannot be chosen until it is in hand.
+- The open-listings export (450 rows) is a dependency for choosing rebookings.
 - SC-001 restates the incident's midnight commitment (16 November 2026). That date has passed, so this spec also serves as the record against which decisions are checked.
-- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
+- Items marked incomplete require spec updates before planning.

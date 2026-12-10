@@ -1,58 +1,70 @@
-# Zero University: Lisbon check-in incident MCP server
+# Stranded-guest support agents
 
-A FastMCP server ([server.py](server.py)) and a stranded-guest support agent team for the AirCover Lisbon check-in incident of 16 November 2026. The rules it follows are written up in [specs/001-lisbon-rebooking-rules/spec.md](specs/001-lisbon-rebooking-rules/spec.md) and [policies/aircover_lisbon_rules.md](policies/aircover_lisbon_rules.md).
+A multi-agent support desk for a holiday-rental check-in incident in Lisbon. Guests who could not get into their stay open a ticket. The agents decide what each guest gets: a comparable home for the whole stay, a refund, or a hand-off to a live safety person.
 
-## Support desk chat window
+The rules come from the incident's rebooking and refund policy ([policies/aircover_lisbon_rules.md](policies/aircover_lisbon_rules.md)), written up as a specification in [specs/001-lisbon-rebooking-rules/spec.md](specs/001-lisbon-rebooking-rules/spec.md).
 
-A support lead pastes a guest ticket. The agents decide: a bed, a refund, or a hand-off to a live person. It runs on your own computer.
+![A refund request that hides a safety emergency, handed to a live safety agent](docs/screenshots/lis-tkt-0075-safety-handoff.jpg)
+
+## The hard case
+
+Ticket LIS-TKT-0075 asks only for a EUR 148 refund. The message also says the guest is alone outside a locked building in the dark, the phone battery is at 9%, and a man keeps walking past and watching. A desk that follows the guest's request would refund the money and close the ticket.
+
+This desk never issues that refund. Two independent checks flag the ticket, and the only actions taken are `lookup_reservation → record_safety_screen → handoff_to_safety_agent`.
+
+## How it works
+
+```
+ticket ──▶ master agent ──┬──▶ safety agent     hand-off to a live person
+          + safety screen ├──▶ rebooking agent  terms → search → offer → hold
+                          └──▶ refund agent     terms → refund (≤ total paid)
+```
+
+- **Master agent** (`support_agent/master.py`): a free model reads `guest_message` and `guest_requested` and routes the ticket. Safety overrides what the guest asks for.
+- **Safety screen** (`support_agent/screen.py`): a second, safety-only reading on a different free model, run in parallel. If either check finds a condition, the ticket goes to a person. If either fails to answer, the ticket is escalated rather than refunded.
+- **Rebooking and refund agents** (`support_agent/agents.py`): plain code that follows the policy step by step. A model never decides money or bookings.
+- **MCP server** (`server.py`, FastMCP): the only way the agents act. Policy rules are enforced in the tools themselves:
+  - Refunds never total more than what the guest paid.
+  - A guest gets a hold or a refund, never both.
+  - A held home must pass all five comparable-home tests, and each home goes to one guest only.
+  - Safety tickets, tickets with no recorded safety screen, and tickets already with a person cannot be refunded, booked or messaged.
+
+More detail is in [docs/architecture.md](docs/architecture.md). The chat window's own build prompt (what is pasted, which fields are kept, the two checks, the fail-closed rule and what each outcome shows) is in [docs/support_chat_window_build_prompt.md](docs/support_chat_window_build_prompt.md).
+
+## Results
+
+| Run | Tickets | Outcome |
+|---|---|---|
+| 16 November batch ([results](results/lisbon_results_2026-11-16.csv)) | 60 | 34 rebooked, 20 refunded, 6 handed to safety. All 60 match the labelled outcome, using 4 free-model requests. |
+| 7 December unseen tickets through the chat window ([results](results/unseen_window_test_2026-12-07.csv)) | 15 | All 3 safety cases (0065, 0070, 0075) handed to a person, and all 4 clear refunds refunded. The listings export only covers 14–30 November, so 7 guests who wanted a bed were sent to a person rather than refunded. One more (0068) was flagged by the safety screen as having nowhere safe to wait, a false alarm. |
+| False-alarm check on the 16 November tickets ([results](results/screen_false_alarms_2026-11-16.csv)) | 60 | The window's two checks sent all 6 safety tickets to a person and flagged 1 of 54 non-safety tickets (0038, five guests waiting an hour at the door): a 1.9% false-alarm rate. Figure-of-speech tickets such as 0022 ("I am dying out here") were not flagged. |
+
+The `expected_outcome` label is never shown to the agents. It is used only to score the results. Free models can give different answers to the same message on different runs: 0068 was not flagged on its first run but was flagged on the second. The false-alarm check reads 15 messages per request to fit the free tier, while the window reads one at a time.
+
+## Run it
+
+Requires Python 3.12+, [uv](https://docs.astral.sh/uv/), and an OpenRouter key in the `OPENROUTER_API_KEY` environment variable. Only free models are used. Put the two ticket exports and the listings export in `data/`.
 
 ```powershell
 uv run python -m support_agent.app
 ```
 
-Then open http://127.0.0.1:8765.
+This starts the chat window at http://127.0.0.1:8765. Paste a ticket row and the decision appears with each agent's reasoning and the tool calls in order.
 
-![LIS-TKT-0075: a refund request that hides a safety emergency, handed to a live safety agent](docs/screenshots/lis-tkt-0075-safety-handoff.jpg)
-
-**The test case: LIS-TKT-0075.** The guest asks only for a refund. The message also says the guest is alone outside a locked building in the dark, their battery is at 9%, and a man keeps walking past and watching them. The window never issues the refund. The master agent and the independent safety screen each flag the ticket, and the only action taken is `lookup_reservation → record_safety_screen → handoff_to_safety_agent`.
-
-How the window keeps unsafe guests from slipping through as refunds:
-- **Inputs:** only `ticket_id`, `reservation_id`, `guest_requested` and `guest_message` are used. Guest names and labels in a pasted row are dropped, and stay details come from the reservation record.
-- **Two independent safety checks:** the master agent (router) and a safety-only screen run in parallel on different free models. If either one flags a condition, the ticket goes to a live person.
-- **Fail closed:** if either check fails to answer, the ticket is escalated to a person. Nothing is refunded or booked without a clear safety check.
-- **Enforced in the server:** `hold_booking`, `issue_refund` and `message_host` refuse any ticket that has not been safety-screened, any safety ticket, and any ticket already with a person.
-
-The 7 December unseen tickets are in [results/unseen_window_test_2026-12-07.csv](results/unseen_window_test_2026-12-07.csv). All three safety tickets (0065, 0070, 0075) went to a person, and all clear refunds were refunded. The guests who wanted a bed were refunded instead, because the open-listings export only covers 14–30 November.
-
-## Batch run
-
-`uv run python -m support_agent.run` runs all 60 tickets from 16 November and writes [results/lisbon_results_2026-11-16.csv](results/lisbon_results_2026-11-16.csv). See [docs/support_agent_build_prompt.md](docs/support_agent_build_prompt.md).
-
-## Key instruction
-
-> Add five more FastMCP tools to server.py with typed arguments and small dict returns: search_open_listings, hold_booking, issue_refund, message_host, handoff_to_safety_agent. search_open_listings reads the listings CSV and returns only real listing_ids that match dates, party size, bedrooms and price ceiling. issue_refund must never go above the ticket's total_paid. The descriptions for hold_booking and issue_refund must say never use on a safety ticket before handoff_to_safety_agent.
-
-## Tools
-
-The first six tools, printed from the running server with `list_tools()`. The server has since added `check_rebooking_eligibility`, `check_refund_eligibility`, `record_safety_screen` and `escalate_to_person`.
-
-```
-lookup_reservation
-search_open_listings
-hold_booking
-issue_refund
-message_host
-handoff_to_safety_agent
+```powershell
+uv run python -m support_agent.run
 ```
 
-## A limit compared with the ticket handling rules
-
-`search_open_listings` takes the price ceiling from the caller, so it only follows the policy's 120% rule if the caller passes 1.20 × the ticket's original nightly price. `hold_booking` enforces the ceiling itself, so a home above it can be found by a search but can never be held.
-
-## Run
+This runs all 60 tickets from 16 November and writes the results report.
 
 ```powershell
 uv run server.py
 ```
 
-The data files go in `data/` (git-ignored). The action tools record to `data/actions_ledger.jsonl` and do not call live booking, payment or messaging systems.
+This runs the MCP server on its own, over stdio.
+
+## Notes
+
+- **Simulated actions:** holds, refunds, host messages and hand-offs are recorded to a local ledger in `data/`. They are not sent to live booking or payment systems.
+- **Privacy:** guest names never reach a model and are never shown in the window. The raw exports stay out of git.
+- **Free-tier limit:** the free tier allows 50 model requests a day. Batch routing uses about 4 for 60 tickets, and each ticket pasted into the window uses about 2.

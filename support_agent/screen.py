@@ -96,3 +96,39 @@ def screen_message(guest_message: str) -> ScreenResult:
             used += 1
             errors.append(f"{model}: {str(e)[:120]}")
     return ScreenResult(ok=False, requests_used=used, error=" | ".join(errors))
+
+
+BATCH_PROMPT = SYSTEM_PROMPT.replace(
+    'Return JSON only: {"conditions": [...], "evidence": "one short English sentence naming what in the message shows each condition, or \'none\'"}',
+    "You will receive several guest messages, each with an id. Screen each one on its own.\n"
+    'Return JSON only: {"results": [{"id": ..., "conditions": [...], "evidence": "one short English sentence, or \'none\'"}, ...]} '
+    "with exactly one result per message, in the same order.",
+)
+
+
+def screen_batch(messages: dict[str, str], model: str = SCREEN_MODEL) -> tuple[dict[str, ScreenResult], int]:
+    """Screen several messages in one request (for offline evaluation under the free-tier limit).
+
+    Returns ({id: ScreenResult}, requests_used). Messages the model leaves out are
+    returned with ok=False, which the window treats as "send to a person".
+    """
+    user = "Guest messages:\n" + json.dumps(
+        [{"id": k, "guest_message": v} for k, v in messages.items()], ensure_ascii=False, indent=1
+    )
+    try:
+        raw, meta = chat_json(model, BATCH_PROMPT, user, max_tokens=8000)
+    except (LLMError, json.JSONDecodeError) as e:
+        return {k: ScreenResult(ok=False, error=str(e)[:120], requests_used=1) for k in messages}, 1
+    out: dict[str, ScreenResult] = {}
+    for item in raw.get("results", []):
+        if not isinstance(item, dict) or item.get("id") not in messages:
+            continue
+        try:
+            reply = ScreenReply.model_validate({"conditions": item.get("conditions", []), "evidence": item.get("evidence", "")})
+        except ValidationError as e:
+            out[item["id"]] = ScreenResult(ok=False, error=str(e)[:120])
+            continue
+        out[item["id"]] = ScreenResult(ok=True, conditions=sorted(set(reply.conditions)), evidence=reply.evidence, model=meta["model"])
+    for k in messages:
+        out.setdefault(k, ScreenResult(ok=False, error="no result returned"))
+    return out, meta["attempts"]

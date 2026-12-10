@@ -200,5 +200,5 @@ The incident lead sees one row per ticket, with the outcome, the home or amount,
 - **Refund size**: refunds in this incident are always the full total paid. Partial refunds are within policy but are not used, because no ticket asks for one.
 - **Budget**: because the 120% per-night ceiling caps the most possible uplift at EUR 6,327.30, the EUR 9,000 budget cannot be exceeded. No guest is moved to a refund because of budget.
 - **Reading messages**: safety, access failure and guest choice are judged from the guest's message by a person, or by a method a person reviews (the ticket review). The judgement is recorded with a short note.
-- **Data**: the ticket export (60 rows) is available. The open-listings export (450 rows) is required before any home can be chosen, and is not yet in hand.
+- **Data**: the ticket export (60 rows) and the open-listings export (450 rows) are both required. Rebookings are chosen only from the open-listings export.
 - **Out of scope**: carrying out refunds, holds and hand-offs in AirCover's live systems; contacting guests; and any spend above the 120% ceiling, which needs Laura Schmidt's sign-off and is not available on 16 November 2026.

@@ -162,6 +162,17 @@ async def rebooking_agent(
         },
     )
     ranked = _rank(found.get("listings", []), res["neighborhood"])
+    if not ranked and found.get("listings_covering_dates", 0) == 0:
+        # A data gap, not proof that no home exists: a person finds the guest a bed.
+        o.handled_by.append("escalation")
+        why = (
+            f"The open-listings export has no home at all for {res['check_in_date']} to "
+            f"{res['check_out_date']}; a person must find this guest a bed"
+        )
+        r = await s.call("escalate_to_person", {"ticket_id": o.ticket_id, "reason": why})
+        o.team_outcome = "escalated"
+        o.reason = f"Sent to a live person ({r['escalation_id']}): {why}. The guest asked for a bed, so no refund was issued."
+        return o
     if not ranked:
         return await refund_agent(s, "No comparable home available for the whole stay")
 

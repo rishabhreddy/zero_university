@@ -5,21 +5,26 @@ reservations) and the ticket review (which records safety conditions) once at
 start-up.
 
 Tools:
-  lookup_reservation       read-only: stay details for a ticket
-  search_open_listings     read-only: real listing_ids that pass the comparable-home tests
-  hold_booking             records a hold on a listing for a ticket's whole stay
-  issue_refund             records a refund, capped at the ticket's total_paid
-  message_host             queues a message to the ticket's host
-  handoff_to_safety_agent  hands a ticket to a live Trust and Safety agent
+  lookup_reservation           read-only: stay details for a ticket
+  search_open_listings         read-only: real listing_ids that pass the comparable-home tests
+  check_rebooking_eligibility  read-only: rebooking terms and the price ceiling
+  check_refund_eligibility     read-only: refund terms and the most that can be refunded
+  record_safety_screen         records the safety conditions found in a guest message
+  hold_booking                 records a hold on a listing for a ticket's whole stay
+  issue_refund                 records a refund, capped at the ticket's total_paid
+  message_host                 queues a message to the ticket's host
+  handoff_to_safety_agent      hands a ticket to a live Trust and Safety agent
+  escalate_to_person           sends a ticket to a live support person
 
-The four action tools do NOT call AirCover, payment or messaging systems. They
+The action tools do not call booking, payment or messaging systems. They
 validate the action against the incident policy and append it to a local JSONL
 ledger, which is replayed at start-up so caps and one-remedy-per-stay rules hold
 across restarts.
 
 Policy guards are enforced in code, not only in tool descriptions:
-  * hold_booking, issue_refund and message_host refuse any ticket that the review
-    marks as a safety case, or that has been handed off.
+  * hold_booking, issue_refund and message_host refuse any safety ticket, any
+    ticket with no reviewed reading and no recorded safety screen, and any ticket
+    already handed off or escalated.
   * A ticket gets a hold or a refund, never both.
   * Refunds on a ticket never total more than its total_paid.
   * A listing is held for at most one ticket, and only if it passes all five
@@ -397,6 +402,7 @@ class ListingMatch(TypedDict):
 
 class ListingSearch(TypedDict):
     total_matches: int
+    listings_covering_dates: int
     returned: int
     listings: list[ListingMatch]
 
@@ -426,7 +432,10 @@ def search_open_listings(
     be held now (status available, not already held for another ticket).
 
     Returns only listing_ids that exist in the export, cheapest first (preferred
-    neighbourhood first when given).
+    neighbourhood first when given). listings_covering_dates counts every listing
+    whose dates cover the stay, whatever its size, price or status: when it is 0
+    the export has no data for those dates, which is not the same as no
+    comparable home.
     """
     if check_out_date <= check_in_date:
         raise ToolError("check_out_date must be after check_in_date")
@@ -446,8 +455,12 @@ def search_open_listings(
         key=lambda x: (x.neighborhood != preferred_neighborhood, x.nightly_price, x.listing_id)
     )
     page = matches[:limit]
+    covering = sum(
+        1 for x in LISTINGS.values() if x.available_from <= check_in_date and x.available_to >= check_out_date
+    )
     return ListingSearch(
         total_matches=len(matches),
+        listings_covering_dates=covering,
         returned=len(page),
         listings=[
             ListingMatch(
